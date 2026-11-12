@@ -1,0 +1,58 @@
+# VaultLab — the standalone harness for VaultKit. Generate the project with:
+#   cd Demo && xcodegen generate
+# The generated VaultLab.xcodeproj is committed (matching GarageLab and LushLab).
+name: VaultLab
+options:
+  bundleIdPrefix: dev.scalecode
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  VaultKit:
+    path: ..
+  MvAuth-iOS:
+    url: https://github.com/scalecode-solutions/MvAuth-iOS.git
+    branch: main
+settings:
+  base:
+    DEVELOPMENT_TEAM: YBFJUNLFT6
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+targets:
+  VaultLab:
+    type: application
+    platform: iOS
+    sources:
+      - VaultLab
+    dependencies:
+      - package: VaultKit
+      - package: MvAuth-iOS
+        product: MvAuth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.scalecode.VaultLab
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+    # A real Info.plist (not generated keys): App Transport Security needs a
+    # dictionary, for plain http to the dev stack on the local network.
+    info:
+      path: VaultLab/Info.plist
+      properties:
+        CFBundleDisplayName: VaultLab
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Local dev only: reach mvVault on the Mac from a real phone.
+        NSLocalNetworkUsageDescription: "Used to reach the development server on your network."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        # vaultlab://notifications/<id> stands in for the email's link.
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.scalecode.VaultLab
+            CFBundleURLSchemes: [vaultlab]
+schemes:
+  VaultLab:
+    build:
+      targets:
+        VaultLab: all
+    run:
+      config: Debug
